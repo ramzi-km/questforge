@@ -98,7 +98,6 @@ Split `Item` into `Usable` (`apply`) and `Equippable` (`equip`) so `HealthPotion
 ```typescript
 export interface Item {
   apply(character: Character): string;
-  equip(character: Character): string;
 }
 
 ```
@@ -118,14 +117,16 @@ export interface Equippable {
 
 ## D — Dependency Inversion Principle
 
-Callers and battle helpers depend on `Usable` or `Equippable` abstractions rather than hardcoding concrete item creation inside action logic.
+`Inventory` and item execution depend on the `Usable` and `Equippable` interfaces rather than branching on or hardcoding concrete item classes like `HealthPotion` or `Weapon`. Full constructor/service injection (such as factories, loggers, or save adapters) remains a target for upcoming levels.
 
 **Before**
 
 ```typescript
-public drinkPotion(hero: Character): string {
-  const potion = new HealthPotion(25);
-  return potion.apply(hero);
+// Coupling inventory/action logic directly to concrete item classes
+if (item instanceof HealthPotion) {
+  item.apply(target);
+} else if (item instanceof Weapon) {
+  item.equip(target);
 }
 
 ```
@@ -133,8 +134,10 @@ public drinkPotion(hero: Character): string {
 **After**
 
 ```typescript
-public useConsumable(item: Usable, target: Character): string {
-  return item.apply(target);
-}
+// Inventory holds Usable | Equippable abstractions and invokes the matching interface contract
+export type InventoryItem = Usable | Equippable;
+
+// In Inventory.use(): item is narrowed to Usable and calls item.apply(target)
+// In Inventory.equip(): item is narrowed to Equippable and calls item.equip(target)
 
 ```
