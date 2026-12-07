@@ -1,3 +1,4 @@
+import { DeadCharacterError } from "./errors";
 import { Inventory } from "./inventory";
 export abstract class Character {
   public name: string;
@@ -45,7 +46,7 @@ export abstract class Character {
 
   public attack(target: Character): void {
     if (!this.isAlive) {
-      return;
+      throw new DeadCharacterError(`${this.name} is dead and cannot act.`);
     }
     target.takeDamage(this.attackPower);
     console.log(
